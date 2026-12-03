@@ -40,7 +40,38 @@ For comparison, the router (`@192.168.0.1`) returns Google's IPs for
 `doubleclick.net`, and Vercel's IPs (`216.198.79.x`) for lab names, because
 the public `ankitadhar.tech` zone has a `*` record.
 
-Only when all three pass: change the router (see `host/network/README.md`).
+Only when all three pass, point the router at Pi-hole.
+
+## Point the router at Pi-hole
+
+Router (`http://192.168.0.1`) > Advanced > Network > DHCP Server:
+
+| Field | Value |
+| --- | --- |
+| Primary DNS | `192.168.0.14` |
+| Secondary DNS | `192.168.0.14` (the **same** IP again) |
+
+**Why Pi-hole goes in both fields:** if Secondary DNS is left empty, the
+Archer BE550 (like other TP-Link routers) quietly hands out **its own IP,
+`192.168.0.1`, as the second DNS server**. Devices use any DNS server they're
+given, not strictly the first, so some lookups would skip Pi-hole: ads leak
+through, and lab names sometimes open a Vercel page instead of the lab.
+
+Save, toggle Wi-Fi on the Mac, then check what the router handed out:
+
+```bash
+ipconfig getpacket en0 | grep domain_name_server
+# want: {192.168.0.14, 192.168.0.14}   (no 192.168.0.1)
+scutil --dns | grep nameserver
+# want: only 192.168.0.14 (listed more than once is fine)
+```
+
+Other devices switch over as their DHCP leases renew (toggle Wi-Fi to force it).
+Pi-hole's Query Log should start showing their IPs.
+
+**Rollback** (Pi-hole down, no internet in the house): clear **both** DNS
+fields on the DHCP Server page and save. The router goes back to handing out
+itself. Full router notes: [`host/network/README.md`](../../host/network/README.md).
 
 ## After Caddy is working
 
@@ -56,4 +87,5 @@ Only when all three pass: change the router (see `host/network/README.md`).
 | `dig` times out | Container not running, wrong IP, or a VPN on the Mac |
 | `status: REFUSED` | Listening mode isn't `ALL` |
 | Lab names return Vercel IPs | That device isn't using Pi-hole (VPN, Tailscale off, cached DNS) |
+| `scutil` shows `192.168.0.1` next to `192.168.0.14` | Router's Secondary DNS is empty, so it adds itself. Set Secondary to `192.168.0.14` too |
 | Pi can't pull images when Pi-hole is down | The Pi is using itself for DNS; redo the `nmcli` step |
