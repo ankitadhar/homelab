@@ -1,0 +1,40 @@
+{
+	email {$ACME_EMAIL}
+
+	# First run: uncomment to use Let's Encrypt STAGING (untrusted certificates,
+	# but generous rate limits). Once issuance works, comment it out again,
+	# delete ./data/caddy/certificates and restart to get the real certificate.
+	# acme_ca https://acme-staging-v02.api.letsencrypt.org/directory
+}
+
+# One site block = one wildcard certificate for every service.
+# Each service is a host matcher + handle pair below.
+*.lab.ankitadhar.tech {
+	tls {
+		dns vercel {env.VERCEL_API_TOKEN}
+		# Check the challenge TXT record against public DNS, never Pi-hole:
+		# Pi-hole answers *.lab.ankitadhar.tech itself and would hide it.
+		resolvers 1.1.1.1 9.9.9.9
+	}
+
+	@home host home.lab.ankitadhar.tech
+	handle @home {
+		reverse_proxy homepage:3000
+	}
+
+	@pihole host pihole.lab.ankitadhar.tech
+	handle @pihole {
+		redir / /admin/
+		reverse_proxy pihole:80
+	}
+
+	@dockge host dockge.lab.ankitadhar.tech
+	handle @dockge {
+		reverse_proxy dockge:5001
+	}
+
+	# Typos and unknown names: drop the connection.
+	handle {
+		abort
+	}
+}

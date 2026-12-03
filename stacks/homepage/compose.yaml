@@ -1,0 +1,26 @@
+# Homepage: the lab's start page at https://home.lab.ankitadhar.tech
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.7.0   # pinned; bump deliberately
+    container_name: homepage
+    restart: unless-stopped
+    environment:
+      TZ: Australia/Melbourne
+      # Required since v1.0: the exact host name(s) Homepage is served on.
+      HOMEPAGE_ALLOWED_HOSTS: home.lab.ankitadhar.tech
+      # Run as your user so files it writes (logs/) aren't owned by root.
+      PUID: ${PUID}
+      PGID: ${PGID}
+      # Secrets used in config/*.yaml as {{HOMEPAGE_VAR_...}}
+      HOMEPAGE_VAR_PIHOLE_API_KEY: ${PIHOLE_API_KEY}
+    volumes:
+      - ./config:/app/config
+      # No Docker socket on purpose: it's root-equivalent access to the Pi.
+      # Status dots come from siteMonitor (plain HTTP checks) instead.
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

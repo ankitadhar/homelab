@@ -1,0 +1,22 @@
+# https://gethomepage.dev/configs/services/
+# href = the link you click (through Caddy, over HTTPS)
+# siteMonitor = health check from inside Docker (container name, plain HTTP)
+
+- Network:
+    - Pi-hole:
+        icon: pi-hole.svg
+        href: https://pihole.lab.ankitadhar.tech/admin/
+        description: DNS and ad blocking
+        siteMonitor: http://pihole:80/admin/
+        widget:
+          type: pihole
+          url: http://pihole:80
+          version: 6
+          key: "{{HOMEPAGE_VAR_PIHOLE_API_KEY}}"
+
+- Management:
+    - Dockge:
+        icon: dockge.svg
+        href: https://dockge.lab.ankitadhar.tech
+        description: Manage compose stacks
+        siteMonitor: http://dockge:5001

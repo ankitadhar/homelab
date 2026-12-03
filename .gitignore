@@ -1,0 +1,12 @@
+# Secrets: every stack keeps its secrets in .env (commit .env.example instead)
+.env
+
+# macOS
+.DS_Store
+
+# Runtime data written by containers (state, certificates, databases)
+stacks/pihole/etc-pihole/
+stacks/caddy/data/
+stacks/caddy/config/
+stacks/homepage/config/logs/
+stacks/dockge/data/

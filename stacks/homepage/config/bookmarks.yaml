@@ -1,0 +1,16 @@
+# https://gethomepage.dev/configs/bookmarks/
+- Admin:
+    - Router:
+        - abbr: RT
+          href: http://192.168.0.1
+    - Tailscale:
+        - abbr: TS
+          href: https://login.tailscale.com/admin/machines
+    - Vercel:
+        - abbr: VC
+          href: https://vercel.com/dashboard
+
+- Code:
+    - homelab repo:
+        - abbr: GH
+          href: https://github.com/ankitadhar/homelab

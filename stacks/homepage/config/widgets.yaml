@@ -1,0 +1,14 @@
+# https://gethomepage.dev/widgets/
+- resources:
+    cpu: true
+    memory: true
+    disk: /
+    cputemp: true
+    uptime: true
+
+- datetime:
+    text_size: md
+    format:
+      dateStyle: medium
+      timeStyle: short
+      hourCycle: h23

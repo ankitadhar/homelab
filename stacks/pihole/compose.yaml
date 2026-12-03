@@ -1,0 +1,38 @@
+# Pi-hole: network-wide ad blocking + the lab's private DNS.
+# Prereq (once per Pi): docker network create proxy
+
+services:
+  pihole:
+    image: pihole/pihole:2026.11.0   # pinned; bump deliberately
+    container_name: pihole
+    hostname: pihole
+    restart: unless-stopped
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      # TEMPORARY: admin page at http://<PI_LAN_IP>:8081/admin until Caddy is up.
+      # Delete this line once https://pihole.lab.ankitadhar.tech works.
+      - "8081:80/tcp"
+      # 80/443 are left free for Caddy.
+    environment:
+      TZ: Australia/Melbourne
+      FTLCONF_webserver_api_password: ${PIHOLE_PASSWORD}
+      # Upstream resolvers for everything Pi-hole doesn't block or know itself.
+      FTLCONF_dns_upstreams: "1.1.1.1;9.9.9.9"
+      # Behind Docker's bridge network every client looks "non-local", and
+      # Tailscale clients (100.x) really are. ALL is safe ONLY because port 53
+      # is never port-forwarded on the router.
+      FTLCONF_dns_listeningMode: "ALL"
+      # One wildcard record: lab.ankitadhar.tech and every name under it -> the Pi.
+      # A new service only needs a Caddyfile entry, never a DNS change.
+      FTLCONF_misc_dnsmasq_lines: "address=/lab.ankitadhar.tech/${PI_LAN_IP}"
+    volumes:
+      - ./etc-pihole:/etc/pihole
+    cap_add:
+      - SYS_NICE   # lets FTL raise its own priority (no NET_ADMIN: we don't use Pi-hole's DHCP)
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

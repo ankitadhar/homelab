@@ -1,0 +1,14 @@
+# https://gethomepage.dev/configs/settings/
+title: Ankita's lab
+theme: dark
+color: slate
+headerStyle: clean
+hideVersion: true
+
+layout:
+  Network:
+    style: row
+    columns: 2
+  Management:
+    style: row
+    columns: 2
