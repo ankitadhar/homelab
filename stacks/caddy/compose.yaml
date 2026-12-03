@@ -15,7 +15,6 @@ services:
       - "443:443"
       - "443:443/udp"   # HTTP/3
     environment:
-      ACME_EMAIL: ${ACME_EMAIL}
       VERCEL_API_TOKEN: ${VERCEL_API_TOKEN}
     volumes:
       # Mount the folder, not the single file: editors and `git pull` replace

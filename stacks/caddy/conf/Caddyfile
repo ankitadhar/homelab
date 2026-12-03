@@ -1,5 +1,7 @@
 {
-	email {$ACME_EMAIL}
+	# No `email` option on purpose: since June 2025 Let's Encrypt sends no
+	# expiry warnings and doesn't store account emails, so it adds nothing.
+	# Certificate expiry is watched by monitoring instead (Phase 3).
 
 	# First run: uncomment to use Let's Encrypt STAGING (untrusted certificates,
 	# but generous rate limits). Once issuance works, comment it out again,

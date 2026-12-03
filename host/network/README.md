@@ -46,20 +46,30 @@ Only after Pi-hole passes its `dig` tests (`stacks/pihole/README.md`).
 
 **Change:**
 
-1. Advanced > Network > DHCP Server > **Primary DNS = `192.168.0.14`**.
-   **Secondary DNS stays empty**: clients use any DNS they're given, so a
-   second server would let queries skip Pi-hole.
+1. Advanced > Network > DHCP Server:
+   - **Primary DNS = `192.168.0.14`**
+   - **Secondary DNS = `192.168.0.14`** (the same IP again)
+
+   Why both: clients use any DNS server they're given, not strictly the first.
+   If Secondary is left empty, the BE550 quietly hands out **its own IP
+   (`192.168.0.1`) as the second DNS server**, so some lookups would skip Pi-hole.
 2. Leave Advanced > Network > Internet DNS alone (that's the router's own upstream).
 3. Advanced > IPv6: switch off, so IPv6 can never hand out a different DNS server.
 
 **Check (Mac, VPN off, after toggling Wi-Fi):**
 
 ```bash
-scutil --dns | grep nameserver               # only 192.168.0.14
+ipconfig getpacket en0 | grep domain_name_server
+# {192.168.0.14, 192.168.0.14}  -- no 192.168.0.1
+scutil --dns | grep nameserver               # only 192.168.0.14 (repeats are fine)
 ```
+
+If `192.168.0.1` still appears, the Secondary DNS field is empty or wasn't saved.
 
 Other devices switch over as their DHCP leases renew (toggle Wi-Fi to force it).
 
 ## Rollback (Pi-hole down, house has no internet)
 
-Router > DHCP Server > clear Primary DNS > Save. Toggle Wi-Fi on devices.
+Router > Advanced > Network > DHCP Server > clear **both** Primary and
+Secondary DNS > Save. The router goes back to handing out itself. Toggle
+Wi-Fi on devices to pick it up straight away.

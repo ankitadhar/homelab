@@ -78,6 +78,19 @@ curl -sSI --resolve home.lab.ankitadhar.tech:443:192.168.0.14 https://home.lab.a
 
 A `HTTP/2 200` and no certificate error means DNS-01, the certificate and routing all work.
 
+## Certificate renewal
+
+Caddy renews the certificate automatically, about 30 days before it expires.
+There's no ACME account email (Let's Encrypt stopped expiry emails in 2025),
+so add a certificate-expiry alert in Phase 3 monitoring: alert when fewer
+than ~20 days are left, which means renewals have been failing.
+
+```bash
+# Check expiry by hand, from the Mac:
+echo | openssl s_client -connect 192.168.0.14:443 \
+  -servername home.lab.ankitadhar.tech 2>/dev/null | openssl x509 -noout -enddate
+```
+
 ## Changing routes
 
 Edit `conf/Caddyfile`, then reload without downtime:

@@ -8,6 +8,8 @@ network-wide, and the lab is reachable from anywhere.
 
 **You learn:** DNS, TLS and certificates, reverse proxies, zero-trust remote access.
 
+Deferred work and options for later: [phase-2-future-improvements.md](phase-2-future-improvements.md).
+
 ## How the pieces fit
 
 | Layer | Question it answers | Piece |
@@ -26,7 +28,7 @@ folder's README.
 | --- | --- | --- | --- |
 | 1 | Pi uses 1.1.1.1 for its own DNS; create the `proxy` network | `host/network/` §1–2 | `cat /etc/resolv.conf`; `docker network ls` |
 | 2 | Deploy Pi-hole | `stacks/pihole/` | Three `dig @192.168.0.14` tests pass from the Mac |
-| 3 | Point the router's DHCP DNS at the Pi; IPv6 off | `host/network/` §3 | `scutil --dns` shows only `192.168.0.14`; Pi-hole's Query Log fills up |
+| 3 | Point the router's DHCP DNS at the Pi (Primary **and** Secondary); IPv6 off | `host/network/` §3 | `scutil --dns` shows only `192.168.0.14`; Pi-hole's Query Log fills up |
 | 4 | Deploy Homepage and Dockge (they need nothing from Caddy to start) | `stacks/homepage/`, `stacks/dockge/` | `docker compose ps` shows both Up |
 | 5 | Create the Vercel token; build Caddy; staging certificate, then real | `stacks/caddy/` | `curl --resolve …` returns 200 with no certificate error |
 | 6 | Open the three names in a browser at home | | Padlock on `home.`, `pihole.`, `dockge.` |
