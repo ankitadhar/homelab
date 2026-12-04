@@ -1,0 +1,25 @@
+# Monitoring: metrics collection for the lab.
+# Phase 3 grows this stack one service at a time:
+#   node-exporter (now) -> cAdvisor -> Prometheus.
+# Grafana, Loki, Uptime Kuma and ntfy get their own stacks.
+
+name: monitoring
+
+services:
+  node-exporter:
+    image: quay.io/prometheus/node-exporter:v1.10.2
+    container_name: node-exporter
+    # Host metrics need the host's view of the system:
+    #   network_mode: host -> real network interfaces, not the container's
+    #   pid: host          -> real process counts
+    #   / mounted at /host -> real disks and filesystems (read-only)
+    network_mode: host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    command:
+      - --path.rootfs=/host
+      # Listen only on the Docker bridge address, so containers (Prometheus)
+      # can reach it but the LAN and tailnet can't.
+      - --web.listen-address=${LISTEN_ADDRESS:?set LISTEN_ADDRESS in .env}
+    restart: unless-stopped
