@@ -10,9 +10,6 @@ services:
     ports:
       - "53:53/tcp"
       - "53:53/udp"
-      # TEMPORARY: admin page at http://<PI_LAN_IP>:8081/admin until Caddy is up.
-      # Delete this line once https://pihole.lab.ankitadhar.tech works.
-      - "8081:80/tcp"
       # 80/443 are left free for Caddy.
     environment:
       TZ: Australia/Melbourne
