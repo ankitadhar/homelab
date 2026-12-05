@@ -17,9 +17,14 @@ cp .env.example .env && nano .env   # PUID/PGID from `id -u` / `id -g`; Pi-hole 
 docker compose up -d
 ```
 
-Homepage may create extra default files in `config/` on first start
-(`custom.css`, `custom.js`, `kubernetes.yaml`, …). Commit the ones you use and
-delete the rest.
+On start, Homepage creates any default file missing from `config/`
+(`custom.css`, `custom.js`, `kubernetes.yaml`, `proxmox.yaml`). They're
+committed: deleting them doesn't help, because Homepage just recreates them.
+Use `custom.css` and `custom.js` to restyle the dashboard.
+
+If a Homepage upgrade ever creates a **new** default file on the Pi, commit it
+**on the Pi** and push. An untracked file on the Pi blocks `git pull` if a file
+with the same name later arrives from GitHub.
 
 ## Adding a service
 
