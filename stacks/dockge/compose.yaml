@@ -1,0 +1,27 @@
+# Dockge: start, stop, edit and watch the compose stacks from a browser.
+# https://dockge.lab.example.com
+
+services:
+  dockge:
+    image: louislam/dockge:1.5.0   # pinned; bump deliberately
+    container_name: dockge
+    restart: unless-stopped
+    environment:
+      # Dockge reads compose files from here. The path MUST be identical on the
+      # host and in the container, or relative paths in stacks break.
+      DOCKGE_STACKS_DIR: ${STACKS_DIR}
+      # Files Dockge writes (edited compose.yaml, .env) are owned by you, not root.
+      PUID: ${PUID}
+      PGID: ${PGID}
+    volumes:
+      # Full control of Docker = root on the Pi. That's why Dockge is only
+      # reachable on the LAN and tailnet, behind its own login.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./data:/app/data
+      - ${STACKS_DIR}:${STACKS_DIR}
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,3 @@
+# https://gethomepage.dev/configs/docker/
+# Intentionally empty: Homepage has no Docker socket (see compose.yaml).
+# If you add it later, prefer a read-only socket proxy over the raw socket.

@@ -1,0 +1,29 @@
+# Homepage: the lab's start page at https://home.<LAB_DOMAIN>
+
+services:
+  homepage:
+    image: ghcr.io/gethomepage/homepage:v2.7.0   # pinned; bump deliberately
+    container_name: homepage
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      # Required since v1.0: the exact host name(s) Homepage is served on.
+      HOMEPAGE_ALLOWED_HOSTS: home.${LAB_DOMAIN:?Set LAB_DOMAIN in .env}
+      # Run as your user so files it writes (logs/) aren't owned by root.
+      PUID: ${PUID}
+      PGID: ${PGID}
+      # Values used in config/*.yaml as {{HOMEPAGE_VAR_...}}, so the
+      # committed config holds no secrets and no personal addresses.
+      HOMEPAGE_VAR_PIHOLE_API_KEY: ${PIHOLE_API_KEY}
+      HOMEPAGE_VAR_LAB_DOMAIN: ${LAB_DOMAIN}
+      HOMEPAGE_VAR_ROUTER_URL: ${ROUTER_URL:-http://192.168.1.1}
+    volumes:
+      - ./config:/app/config
+      # No Docker socket on purpose: it's root-equivalent access to the Pi.
+      # Status dots come from siteMonitor (plain HTTP checks) instead.
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

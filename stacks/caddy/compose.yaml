@@ -1,0 +1,32 @@
+# Caddy: the reverse proxy. Terminates HTTPS for *.<LAB_DOMAIN> with
+# one wildcard certificate and routes each name to its container.
+
+services:
+  caddy:
+    build:
+      context: .
+      args:
+        CADDY_VERSION: "2.11.7"
+    image: homelab/caddy:2.11.7-vercel
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      VERCEL_API_TOKEN: ${VERCEL_API_TOKEN}
+      # Used in conf/Caddyfile as {$LAB_DOMAIN}
+      LAB_DOMAIN: ${LAB_DOMAIN:?Set LAB_DOMAIN in .env}
+    volumes:
+      # Mount the folder, not the single file: editors and `git pull` replace
+      # the file (new inode), and a single-file bind mount keeps showing the old one.
+      - ./conf:/etc/caddy:ro
+      - ./data:/data       # certificates + ACME account key (secret, git-ignored)
+      - ./config:/config   # Caddy's autosaved config (git-ignored)
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
