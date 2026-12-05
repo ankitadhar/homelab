@@ -5,7 +5,7 @@ stats, and the Pi's CPU, memory, disk and temperature.
 
 | | |
 | --- | --- |
-| URL | `https://home.lab.ankitadhar.tech` |
+| URL | `https://home.lab.example.com` |
 | Config | `config/*.yaml` (in Git). Edits apply on page reload, no restart needed |
 | Logs | `config/logs/` (git-ignored) |
 
@@ -13,7 +13,7 @@ stats, and the Pi's CPU, memory, disk and temperature.
 
 ```bash
 cd /opt/homelab/stacks/homepage
-cp .env.example .env && nano .env   # PUID/PGID from `id -u` / `id -g`; Pi-hole app password
+cp .env.example .env && nano .env   # PUID/PGID (`id -u`/`id -g`), LAB_DOMAIN, TZ, ROUTER_URL, Pi-hole app password
 docker compose up -d
 ```
 

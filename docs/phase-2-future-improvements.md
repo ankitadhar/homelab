@@ -16,7 +16,7 @@ Phase 2's runbook: [phase-2-core-plumbing.md](phase-2-core-plumbing.md).
 | 4 | Run Unbound behind Pi-hole | Cloudflare/Quad9 see every lookup | 1 h | When you want more DNS privacy, or to learn recursion |
 | 5 | Proper IPv6 instead of switching it off | IPv6 is off to stop DNS leaks | 2 h | If the ISP enables IPv6 and you want it |
 | 6 | Tailscale split DNS | Office-only names fail while Tailscale is on | 15 min | If work sites break with Tailscale on |
-| 7 | Move the home network off `192.168.0.x` | Clashes with office/guest networks using the same range | 1–2 h | Only if a clash actually happens |
+| 7 | Move the home network off `192.168.1.x` | Clashes with office/guest networks using the same range | 1–2 h | Only if a clash actually happens |
 | 8 | Route the whole home network over Tailscale | Only the Pi is reachable remotely | 15 min | If you need the router or other devices from outside |
 | 9 | Container status in Homepage via a socket proxy | Homepage has no Docker access on purpose | 30 min | If you want running/stopped badges |
 | 10 | A second Pi-hole | Pi reboot or failure = no DNS for the house | 1–2 h | If DNS outages start to annoy the household |
@@ -27,7 +27,7 @@ Phase 2's runbook: [phase-2-core-plumbing.md](phase-2-core-plumbing.md).
 ## 1. Narrow the certificate credential
 
 **Today:** Caddy holds a Vercel API token so it can write the
-`_acme-challenge.lab.ankitadhar.tech` TXT record for Let's Encrypt's DNS-01
+`_acme-challenge.lab.example.com` TXT record for Let's Encrypt's DNS-01
 challenge. Vercel tokens cover the whole account or team, so a leaked token
 could change the blog's DNS.
 
@@ -37,7 +37,7 @@ deployment platform.
 
 | Option | How | Key can touch | Notes |
 | --- | --- | --- | --- |
-| **C. Delegate `lab.` to its own zone** (recommended) | NS records in Vercel send `lab.ankitadhar.tech` to another DNS host, e.g. deSEC (free, has `caddy-dns/desec`) | Only `lab.` | Blog untouched. Public lookups of lab names stop returning Vercel's IPs |
+| **C. Delegate `lab.` to its own zone** (recommended) | NS records in Vercel send `lab.example.com` to another DNS host, e.g. deSEC (free, has `caddy-dns/desec`) | Only `lab.` | Blog untouched. Public lookups of lab names stop returning Vercel's IPs |
 | **D. Delegate only the challenge record** | CNAME `_acme-challenge.lab` → an ACME-DNS server; `caddy-dns/acmedns` | Only challenge records | ACME-DNS must be reachable from the internet on port 53, so **not on the Pi** (no port forwards). Needs a hosted instance or a small VPS |
 | **B. Move all DNS to Cloudflare** | Change nameservers, recreate every record | One zone, DNS-edit only | Migrates the blog's DNS too; some Vercel features expect Vercel nameservers |
 | E. Tailscale certificates | `*.ts.net` names, Caddy fetches them automatically | Nothing to leak | One name per machine, Tailscale devices only, not your domain |
@@ -46,11 +46,11 @@ deployment platform.
 **Steps for C (outline):**
 
 1. Pick a DNS host with an API and a Caddy plugin, and **check it accepts a
-   subdomain (`lab.ankitadhar.tech`) as its own zone**. deSEC is the first
+   subdomain (`lab.example.com`) as its own zone**. deSEC is the first
    candidate.
 2. Create the zone there; note its nameservers.
 3. In Vercel DNS, add `NS` records for `lab` pointing at those nameservers.
-   Check: `dig NS lab.ankitadhar.tech @1.1.1.1 +short`.
+   Check: `dig NS lab.example.com @1.1.1.1 +short`.
 4. Create an API token at the new host, limited to that zone if it supports it.
 5. In `stacks/caddy/Dockerfile`, swap the plugin; in the Caddyfile use
    `dns <provider> …` with the new token; rebuild; test with Let's Encrypt staging first.
@@ -116,13 +116,13 @@ Tailscale is on: ad blocking everywhere, but names that only an office's
 own DNS knows (intranet, Wi-Fi sign-in pages) fail.
 
 **Improvement:** restrict the Pi-hole nameserver to the domain
-`lab.ankitadhar.tech` in the Tailscale admin console (DNS > nameserver >
+`lab.example.com` in the Tailscale admin console (DNS > nameserver >
 restrict to domain) and turn off the override.
 **Trade-off:** no ad blocking away from home.
 
-## 7. Move the home network off `192.168.0.x`
+## 7. Move the home network off `192.168.1.x`
 
-`192.168.0.x` is common, and if another network you join (office, guest,
+`192.168.1.x` is common, and if another network you join (office, guest,
 café) uses it too, the phone may send lab traffic to the wrong place.
 
 **Fix:** change the router's LAN to an unusual range, e.g. `192.168.47.0/24`.
@@ -132,10 +132,10 @@ docs. **Only do this if a clash actually happens.**
 
 ## 8. Route the whole home network over Tailscale
 
-**Today:** the Pi advertises only `192.168.0.14/32`, so remotely you can reach
+**Today:** the Pi advertises only `192.168.1.50/32`, so remotely you can reach
 the Pi's services but not the router, Apple TV or other devices.
 
-**Improvement:** advertise `192.168.0.0/24` instead and approve it in the admin
+**Improvement:** advertise `192.168.1.0/24` instead and approve it in the admin
 console. Consider Tailscale access rules (ACLs) so only your own devices use
 the route. Eufy and Meross don't need this: their apps go through their cloud.
 

@@ -1,15 +1,20 @@
 # homelab
 
-Config for my Raspberry Pi 5 home lab (`ankita-pi5`, `192.168.0.14`).
+Config for my Raspberry Pi 5 home lab.
+
+This repo is public, so it holds **no secrets and no personal values**. The
+domain, IP addresses and time zone live in each stack's `.env` file, which is
+git-ignored. In the docs, `lab.example.com`, `192.168.1.50` (the Pi) and
+`192.168.1.1` (the router) stand in for the real values.
 Everything that runs on the Pi is defined here: if it's not in Git, it doesn't exist.
 
 ## Services
 
 | URL | What |
 | --- | --- |
-| `https://home.lab.ankitadhar.tech` | Homepage: start page |
-| `https://pihole.lab.ankitadhar.tech` | Pi-hole: DNS and ad blocking |
-| `https://dockge.lab.ankitadhar.tech` | Dockge: manage stacks |
+| `https://home.lab.example.com` | Homepage: start page |
+| `https://pihole.lab.example.com` | Pi-hole: DNS and ad blocking |
+| `https://dockge.lab.example.com` | Dockge: manage stacks |
 
 These names exist only in Pi-hole, so they work at home and over Tailscale,
 nowhere else.
@@ -31,6 +36,26 @@ docs/                 One runbook per phase
 ```
 
 Each stack folder has a `compose.yaml`, a `.env.example` and a `README.md`.
+
+## Configuration (`.env` per stack)
+
+| Variable | Used by | Example |
+| --- | --- | --- |
+| `LAB_DOMAIN` | pihole, caddy, homepage | `lab.example.com` |
+| `PI_LAN_IP` | pihole | `192.168.1.50` |
+| `TZ` | pihole, homepage | `Etc/UTC` (defaults to UTC if unset) |
+| `ROUTER_URL` | homepage | `http://192.168.1.1` |
+| `PIHOLE_PASSWORD` | pihole | secret |
+| `VERCEL_API_TOKEN` | caddy | secret |
+| `PIHOLE_API_KEY` | homepage | secret |
+| `PUID`, `PGID` | homepage, dockge | `1000` |
+| `STACKS_DIR` | dockge | `/opt/homelab/stacks` |
+
+Compose refuses to start a stack if a required variable (like `LAB_DOMAIN`)
+is missing, rather than running with a broken config.
+
+Variables set in your shell override the `.env` file. If a value looks wrong,
+check `docker compose config` and `echo $TZ`.
 
 ## Conventions
 

@@ -2,7 +2,7 @@
 - Admin:
     - Router:
         - abbr: RT
-          href: http://192.168.0.1
+          href: "{{HOMEPAGE_VAR_ROUTER_URL}}"
     - Tailscale:
         - abbr: TS
           href: https://login.tailscale.com/admin/machines

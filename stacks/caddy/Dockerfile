@@ -1,5 +1,5 @@
 # Caddy + the Vercel DNS plugin, so Caddy can solve Let's Encrypt's DNS-01
-# challenge by writing a TXT record in the ankitadhar.tech zone on Vercel.
+# challenge by writing a TXT record in the domain's zone on Vercel.
 
 ARG CADDY_VERSION=2.11.7
 

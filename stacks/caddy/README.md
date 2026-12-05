@@ -1,9 +1,9 @@
 # Caddy
 
 Reverse proxy and HTTPS for the lab. One wildcard certificate,
-`*.lab.ankitadhar.tech`, from Let's Encrypt via the **DNS-01** challenge: Caddy
+`*.lab.example.com`, from Let's Encrypt via the **DNS-01** challenge: Caddy
 proves it controls the domain by writing a TXT record at
-`_acme-challenge.lab.ankitadhar.tech` through Vercel's API. No ports are opened
+`_acme-challenge.lab.example.com` through Vercel's API. No ports are opened
 on the router and the blog's records are never touched.
 
 | | |
@@ -16,9 +16,9 @@ on the router and the blog's records are never touched.
 
 | Name | Container |
 | --- | --- |
-| `home.lab.ankitadhar.tech` | `homepage:3000` |
-| `pihole.lab.ankitadhar.tech` | `pihole:80` (`/` redirects to `/admin/`) |
-| `dockge.lab.ankitadhar.tech` | `dockge:5001` |
+| `home.lab.example.com` | `homepage:3000` |
+| `pihole.lab.example.com` | `pihole:80` (`/` redirects to `/admin/`) |
+| `dockge.lab.example.com` | `dockge:5001` |
 | anything else | connection dropped |
 
 Containers are reached by name over the shared `proxy` Docker network, so they
@@ -28,7 +28,7 @@ don't publish their own ports.
 
 Vercel dashboard > Account Settings > Tokens > Create:
 - Name: `homelab-caddy`
-- Scope: the account or team that owns `ankitadhar.tech`
+- Scope: the account or team that owns `example.com`
 - Expiration: 90 days. Put a reminder in your calendar to rotate it.
 
 The token can edit everything in that scope, including your blog's DNS. Keep it
@@ -53,11 +53,11 @@ docker compose up -d
 docker compose logs -f caddy
 ```
 
-Look for `certificate obtained successfully` for `*.lab.ankitadhar.tech`.
+Look for `certificate obtained successfully` for `*.lab.example.com`.
 While it's waiting, from the Mac you can see the challenge record appear:
 
 ```bash
-dig TXT _acme-challenge.lab.ankitadhar.tech @1.1.1.1 +short
+dig TXT _acme-challenge.lab.example.com @1.1.1.1 +short
 ```
 
 Then comment `acme_ca` out again and get the real certificate:
@@ -73,7 +73,7 @@ docker compose up -d && docker compose logs -f caddy
 Before the router points at Pi-hole, force the name to the Pi with `--resolve`:
 
 ```bash
-curl -sSI --resolve home.lab.ankitadhar.tech:443:192.168.0.14 https://home.lab.ankitadhar.tech
+curl -sSI --resolve home.lab.example.com:443:192.168.1.50 https://home.lab.example.com
 ```
 
 A `HTTP/2 200` and no certificate error means DNS-01, the certificate and routing all work.
@@ -87,8 +87,8 @@ than ~20 days are left, which means renewals have been failing.
 
 ```bash
 # Check expiry by hand, from the Mac:
-echo | openssl s_client -connect 192.168.0.14:443 \
-  -servername home.lab.ankitadhar.tech 2>/dev/null | openssl x509 -noout -enddate
+echo | openssl s_client -connect 192.168.1.50:443 \
+  -servername home.lab.example.com 2>/dev/null | openssl x509 -noout -enddate
 ```
 
 ## Changing routes
@@ -116,6 +116,6 @@ take the lab down.
 
 ## Later: keep the Vercel token off the Pi
 
-Delegate only `_acme-challenge.lab.ankitadhar.tech` (CNAME) to an ACME-DNS
+Delegate only `_acme-challenge.lab.example.com` (CNAME) to an ACME-DNS
 server and switch to the `caddy-dns/acmedns` plugin. A leaked credential then
 can't touch the blog. See Let's Encrypt's "Challenge Types" page on delegation.

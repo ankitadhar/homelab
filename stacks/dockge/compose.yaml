@@ -1,5 +1,5 @@
 # Dockge: start, stop, edit and watch the compose stacks from a browser.
-# https://dockge.lab.ankitadhar.tech
+# https://dockge.lab.example.com
 
 services:
   dockge:

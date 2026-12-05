@@ -5,7 +5,7 @@ editor for each `compose.yaml` and `.env`.
 
 | | |
 | --- | --- |
-| URL | `https://dockge.lab.ankitadhar.tech` |
+| URL | `https://dockge.lab.example.com` |
 | Reads | `/opt/homelab/stacks/*/compose.yaml`, i.e. this repo's working copy on the Pi |
 | State | `data/` (its login and settings; git-ignored) |
 
@@ -17,7 +17,7 @@ cp .env.example .env && nano .env
 docker compose up -d
 ```
 
-Open `https://dockge.lab.ankitadhar.tech` and create the admin login right
+Open `https://dockge.lab.example.com` and create the admin login right
 away: the first visitor gets to set it.
 
 ## Rules

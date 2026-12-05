@@ -4,7 +4,7 @@
 network-wide, and the lab is reachable from anywhere.
 
 **Done when:** on 5G with Wi-Fi off, the iPhone opens
-`https://home.lab.ankitadhar.tech` (Homepage) over valid HTTPS.
+`https://home.lab.example.com` (Homepage) over valid HTTPS.
 
 **You learn:** DNS, TLS and certificates, reverse proxies, zero-trust remote access.
 
@@ -14,7 +14,7 @@ Deferred work and options for later: [phase-2-future-improvements.md](phase-2-fu
 
 | Layer | Question it answers | Piece |
 | --- | --- | --- |
-| DNS | Which machine is `*.lab.ankitadhar.tech`? | Pi-hole wildcard → `192.168.0.14` |
+| DNS | Which machine is `*.lab.example.com`? | Pi-hole wildcard → `192.168.1.50` |
 | TLS | Can the browser trust it? | One Let's Encrypt wildcard certificate via DNS-01 on Vercel |
 | Proxy | Which service on the machine? | Caddy, by host name |
 | Remote access | How do I get in from outside? | Tailscale: DNS + a route to the Pi, no open ports |
@@ -27,8 +27,8 @@ folder's README.
 | # | Step | Where | Check |
 | --- | --- | --- | --- |
 | 1 | Pi uses 1.1.1.1 for its own DNS; create the `proxy` network | `host/network/` §1–2 | `cat /etc/resolv.conf`; `docker network ls` |
-| 2 | Deploy Pi-hole | `stacks/pihole/` | Three `dig @192.168.0.14` tests pass from the Mac |
-| 3 | Point the router's DHCP DNS at the Pi (Primary **and** Secondary); IPv6 off | `host/network/` §3 | `scutil --dns` shows only `192.168.0.14`; Pi-hole's Query Log fills up |
+| 2 | Deploy Pi-hole | `stacks/pihole/` | Three `dig @192.168.1.50` tests pass from the Mac |
+| 3 | Point the router's DHCP DNS at the Pi (Primary **and** Secondary); IPv6 off | `host/network/` §3 | `scutil --dns` shows only `192.168.1.50`; Pi-hole's Query Log fills up |
 | 4 | Deploy Homepage and Dockge (they need nothing from Caddy to start) | `stacks/homepage/`, `stacks/dockge/` | `docker compose ps` shows both Up |
 | 5 | Create the Vercel token; build Caddy; staging certificate, then real | `stacks/caddy/` | `curl --resolve …` returns 200 with no certificate error |
 | 6 | Open the three names in a browser at home | | Padlock on `home.`, `pihole.`, `dockge.` |

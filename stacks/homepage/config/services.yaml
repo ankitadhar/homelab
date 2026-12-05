@@ -1,11 +1,12 @@
 # https://gethomepage.dev/configs/services/
 # href = the link you click (through Caddy, over HTTPS)
 # siteMonitor = health check from inside Docker (container name, plain HTTP)
+# {{HOMEPAGE_VAR_...}} values come from stacks/homepage/.env (via compose.yaml)
 
 - Network:
     - Pi-hole:
         icon: pi-hole.svg
-        href: https://pihole.lab.ankitadhar.tech/admin/
+        href: "https://pihole.{{HOMEPAGE_VAR_LAB_DOMAIN}}/admin/"
         description: DNS and ad blocking
         siteMonitor: http://pihole:80/admin/
         widget:
@@ -17,6 +18,6 @@
 - Management:
     - Dockge:
         icon: dockge.svg
-        href: https://dockge.lab.ankitadhar.tech
+        href: "https://dockge.{{HOMEPAGE_VAR_LAB_DOMAIN}}"
         description: Manage compose stacks
         siteMonitor: http://dockge:5001

@@ -11,26 +11,27 @@
 
 # One site block = one wildcard certificate for every service.
 # Each service is a host matcher + handle pair below.
-*.lab.ankitadhar.tech {
+# {$LAB_DOMAIN} comes from stacks/caddy/.env (via compose.yaml).
+*.{$LAB_DOMAIN} {
 	tls {
 		dns vercel {env.VERCEL_API_TOKEN}
 		# Check the challenge TXT record against public DNS, never Pi-hole:
-		# Pi-hole answers *.lab.ankitadhar.tech itself and would hide it.
+		# Pi-hole answers *.{$LAB_DOMAIN} itself and would hide it.
 		resolvers 1.1.1.1 9.9.9.9
 	}
 
-	@home host home.lab.ankitadhar.tech
+	@home host home.{$LAB_DOMAIN}
 	handle @home {
 		reverse_proxy homepage:3000
 	}
 
-	@pihole host pihole.lab.ankitadhar.tech
+	@pihole host pihole.{$LAB_DOMAIN}
 	handle @pihole {
 		redir / /admin/
 		reverse_proxy pihole:80
 	}
 
-	@dockge host dockge.lab.ankitadhar.tech
+	@dockge host dockge.{$LAB_DOMAIN}
 	handle @dockge {
 		reverse_proxy dockge:5001
 	}

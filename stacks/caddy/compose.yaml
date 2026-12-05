@@ -1,4 +1,4 @@
-# Caddy: the reverse proxy. Terminates HTTPS for *.lab.ankitadhar.tech with
+# Caddy: the reverse proxy. Terminates HTTPS for *.<LAB_DOMAIN> with
 # one wildcard certificate and routes each name to its container.
 
 services:
@@ -16,6 +16,8 @@ services:
       - "443:443/udp"   # HTTP/3
     environment:
       VERCEL_API_TOKEN: ${VERCEL_API_TOKEN}
+      # Used in conf/Caddyfile as {$LAB_DOMAIN}
+      LAB_DOMAIN: ${LAB_DOMAIN:?Set LAB_DOMAIN in .env}
     volumes:
       # Mount the folder, not the single file: editors and `git pull` replace
       # the file (new inode), and a single-file bind mount keeps showing the old one.
